@@ -261,7 +261,7 @@ def exampleClass : ClassDecl :=
     methods := [exampleMethod]
   }
 
-def exampleProgram : Program :=
+def exampleProgramSyntax : Program :=
   {
     protocols := [exampleProtocol]
     classes := [exampleClass]
@@ -288,6 +288,6 @@ def exampleProgram : Program :=
 #check exampleRequirement
 #check exampleProtocol
 #check exampleClass
-#check exampleProgram
+#check exampleProgramSyntax
 
 end FSSwift
