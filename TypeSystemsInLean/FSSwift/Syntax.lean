@@ -179,5 +179,34 @@ structure Program where
   extensions : List Ext
   main : Expr
 
+/-
+Definition 3.2: Signature equivalence
+
+m₁ ≈ m₂ ⇔ m₁.name = m₂.name ∧ m₁.type = m₂.type
+
+メソッド宣言またはメソッド要求宣言について、
+名前と型シグネチャが等しい場合に
+シグネチャ等価であると定義する。
+-/
+
+inductive MethodLike where
+  | implementation : MethodDecl → MethodLike
+  | requirement : MethodReq → MethodLike
+
+def MethodLike.name (m : MethodLike) : Identifier :=
+  match m with
+  | .implementation md => md.name
+  | .requirement rd => rd.name
+
+def MethodLike.type (m : MethodLike) : Ty :=
+  match m with
+  | .implementation md =>
+      Ty.fn (md.params.map Prod.snd) md.resultTy
+  | .requirement rd =>
+      Ty.fn (rd.params.map Prod.snd) rd.resultTy
+
+def signatureEquiv (m₁ m₂ : MethodLike) : Prop :=
+  m₁.name = m₂.name ∧
+  m₁.type = m₂.type
 
 end FSSwift
