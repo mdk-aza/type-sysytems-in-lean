@@ -1,7 +1,14 @@
 import TypeSystemsInLean.FSSwift.Syntax
 import Mathlib.Data.Set.Basic
+import Mathlib.Data.List.Basic
+
 
 namespace FSSwift
+
+-- Example用の補助定義
+private def xId : Identifier := ⟨1⟩
+private def fooTy : Ty := Ty.classTy ⟨1⟩
+private def objectClass : ClassId := ⟨0⟩
 
 /-!
 
@@ -88,7 +95,7 @@ inductive HasType (Γ : TypeEnv) : Expr → Ty → Prop where
 引数名ではなく、引数の型と戻り値の型を使って構成する。
 -/
 def methodType (m : MethodDecl) : Ty :=
-  (m.params.map Prod.snd).foldr Ty.fn m.resultTy
+  Ty.fn (m.params.map Prod.snd) m.resultTy
 
 /--
 メソッド実装どうしのシグネチャ同値。
@@ -113,8 +120,8 @@ def MethodSignatureEquivalent
 def RequirementSignatureEquivalent
     (m₁ m₂ : MethodReq) : Prop :=
   m₁.name = m₂.name ∧
-  (m₁.params.map Prod.snd).foldr Ty.fn m₁.resultTy =
-    (m₂.params.map Prod.snd).foldr Ty.fn m₂.resultTy
+  Ty.fn (m₁.params.map Prod.snd) m₁.resultTy =
+    Ty.fn (m₂.params.map Prod.snd) m₂.resultTy
 
 /-! ## Definition 3.3：クラス継承（Class inheritance） -/
 
@@ -423,10 +430,10 @@ inductive Coerces (π : Program) : Ty → Ty → Prop where
   σ₁ ≤ τ₁ かつ τ₂ ≤ σ₂ なら、
   τ₁ → τ₂ ≤ σ₁ → σ₂ となる。
   -/
-  | function {τ₁ τ₂ σ₁ σ₂ : Ty} :
-      Coerces π σ₁ τ₁ →
-      Coerces π τ₂ σ₂ →
-      Coerces π (.fn τ₁ τ₂) (.fn σ₁ σ₂)
+  | function {τs σs : List Ty} {τr σr : Ty} :
+      List.Forall₂ (fun σ τ => Coerces π σ τ) σs τs →
+      Coerces π τr σr →
+      Coerces π (.fn τs τr) (.fn σs σr)
 
   /--
   推移性：
