@@ -83,11 +83,21 @@ structure Identifier where
    In Featherweight Swift, it corresponds to Swift's Any.
 -/
 
+-- 型の抽象構文
 inductive Ty where
   | classTy : ClassId → Ty
   | protocol : List ProtocolId → Ty
   | fn : List Ty → Ty → Ty -- Ty → Ty → Ty だと複数引数の関数型へ対応できない
   | selfTy : Ty
+
+-- 現時点では、定理の証明で2つの型が等しいかを扱うために、
+-- 具体的な比較アルゴリズムを定義せず、古典論理を利用する。
+--
+-- TODO: 将来的に実行可能な型検査器を実装する場合は、
+-- 型（Ty）と型のリスト（List Ty）を再帰的に比較し、
+-- 等しいかどうかを実際に計算できるようにする。
+noncomputable instance : DecidableEq Ty :=
+  fun a b => Classical.propDecidable (a = b)
 
 /-- The empty protocol composition: protocol<>.
     In FS, this corresponds to Swift's Any type. -/
@@ -103,13 +113,16 @@ def anyTy : Ty :=
        | c(x₁:e₁, ..., xₙ:eₙ)
 -/
 
+-- 式の抽象構文
 inductive Expr where
-  | var : Identifier → Expr
-  | prop : Expr → Identifier → Expr
-  | cast : Expr → Ty → Expr
-  | forceCast : Expr → Ty → Expr
-  | call : Expr → List Expr → Expr
+  | var : Identifier → Expr -- 変数名から「変数を参照する式」を構築する
+  | prop : Expr → Identifier → Expr -- 対象となる式とプロパティ名から「プロパティを参照する式」を構築する（例：x.name）
+  | cast : Expr → Ty → Expr -- 対象となる式と変換先の型から「型キャストする式」を構築する（例：x as T）
+  | forceCast : Expr → Ty → Expr -- 対象となる式と変換先の型から「強制的に型キャストする式」を構築する（例：x as! T）
+  | call : Expr → List Expr → Expr -- 呼び出し対象の式と引数の式のリストから「関数を呼び出す式」を構築する（例：f(x, y)）
   | init : ClassId → List (Identifier × Expr) → Expr
+  -- クラス名と初期化引数名・引数式のペアのリストから
+  -- 「インスタンスを生成する式」を構築する（例：Person(name: x, age: y)）
 
 /- Property:
    Vd ::= let x : τ
